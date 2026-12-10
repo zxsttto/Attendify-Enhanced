@@ -1,0 +1,568 @@
+:root,
+[data-mantine-color-scheme="dark"] {
+  /* Dark Mode Surface Tokens */
+  --surface-0: #050505;
+  --surface-1: #111111;
+  --surface-2: #171717;
+  --surface-3: #1a1a1a;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --border-subtle: #2a2a2a;
+  --border-strong: #3a3a3a;
+  --border-hover: #333333;
+  --selection-bg: #ededed;
+  --selection-fg: #0a0a0a;
+
+  /* Sidebar Tokens (Dark) */
+  --sidebar-bg: #050505;
+  --sidebar-text: #ededed;
+  --sidebar-text-muted: rgba(237, 237, 237, 0.45);
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active: var(--brand-surface);
+
+  /* Card and Modal Shadows */
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+[data-mantine-color-scheme="light"] {
+  /* Light Mode Surface Tokens (Authoritative, Stark Slate & Off-White) */
+  --surface-0: #f8fafc;
+  --surface-1: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --text-primary: #09090b;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-hover: #cbd5e1;
+  --selection-bg: #0f172a;
+  --selection-fg: #ffffff;
+
+  /* Sidebar Tokens (Light) */
+  --sidebar-bg: #ffffff;
+  --sidebar-text: #0f172a;
+  --sidebar-text-muted: #64748b;
+  --sidebar-hover: rgba(0, 0, 0, 0.04);
+  --sidebar-active: var(--brand-surface);
+
+  /* Card and Modal Shadows */
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+:root {
+  /* Dynamic Institution Brand Tokens (Defaults to Vercel/Linear Blue) */
+  --brand-primary: #0070f3;
+  --brand-primary-rgb: 0, 112, 243;
+  --brand-surface: rgba(0, 112, 243, 0.08);
+  --brand-surface-subtle: rgba(0, 112, 243, 0.04);
+  --brand-glow: rgba(0, 112, 243, 0.22);
+  --brand-border: rgba(0, 112, 243, 0.32);
+  --brand-border-strong: rgba(0, 112, 243, 0.55);
+  --brand-gradient: linear-gradient(135deg, #0070f3 0%, #00dfd8 100%);
+  --brand-contrast-text: #ffffff;
+
+  /* Semantic Palettes */
+  --link: #3b82f6;
+  --link-deep: #2563eb;
+  --link-bg-soft: rgba(59, 130, 246, 0.15);
+  --error: #ff4444;
+  --error-soft: rgba(255, 68, 68, 0.15);
+  --error-deep: #cc0000;
+  --warning: #f5a623;
+  --warning-soft: rgba(245, 166, 35, 0.15);
+  --warning-deep: #cc7a00;
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.15);
+  --violet-deep: #7c3aed;
+  --cyan: #22d3ee;
+  --cyan-soft: rgba(34, 211, 238, 0.15);
+  --cyan-deep: #0891b2;
+  --highlight-pink: #f472b6;
+  --highlight-magenta: #fb7185;
+
+  /* Emil Kowalski Motion Tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-instant: 125ms;
+  --duration-fast: 160ms;
+  --duration-normal: 240ms;
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+html, body {
+  background-color: var(--surface-0);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* ─── Emil Design Engineering: Tactile Press & Motion Utilities ─── */
+.btn-pressable,
+.mantine-Button-root,
+.mantine-ActionIcon-root {
+  transition: transform var(--duration-fast) var(--ease-out),
+              background-color var(--duration-fast) ease,
+              border-color var(--duration-fast) ease,
+              box-shadow var(--duration-fast) ease !important;
+}
+
+.btn-pressable:active,
+.mantine-Button-root:active,
+.mantine-ActionIcon-root:active {
+  transform: scale(0.97) !important;
+}
+
+/* Brand Primary Button & Universal Action Button */
+.btn-brand,
+.admin-btn-primary {
+  background: var(--brand-primary) !important;
+  color: var(--brand-contrast-text) !important;
+  border: 1px solid var(--brand-border) !important;
+  box-shadow: 0 2px 14px var(--brand-glow) !important;
+  font-weight: 600 !important;
+  transition: transform var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out),
+              opacity var(--duration-fast) ease !important;
+}
+
+.btn-brand:hover,
+.admin-btn-primary:hover {
+  box-shadow: 0 4px 20px var(--brand-glow) !important;
+  opacity: 0.95 !important;
+}
+
+.btn-brand:active,
+.admin-btn-primary:active {
+  transform: scale(0.97) !important;
+}
+
+/* Secondary & Subtle Action Buttons */
+.btn-secondary,
+.admin-btn-secondary {
+  background: var(--surface-1) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-subtle) !important;
+  font-weight: 500 !important;
+  transition: background-color var(--duration-fast) ease,
+              border-color var(--duration-fast) ease,
+              transform var(--duration-fast) var(--ease-out) !important;
+}
+
+.btn-secondary:hover,
+.admin-btn-secondary:hover {
+  background: var(--surface-2) !important;
+  border-color: var(--border-hover) !important;
+}
+
+.btn-secondary:active,
+.admin-btn-secondary:active {
+  transform: scale(0.97) !important;
+}
+
+/* Brand Card & Glow Accents */
+.brand-card-glow {
+  border: 1px solid var(--brand-border);
+  box-shadow: 0 0 32px -4px var(--brand-glow);
+}
+
+.brand-badge {
+  background-color: var(--brand-surface) !important;
+  color: var(--brand-primary) !important;
+  border: 1px solid var(--brand-border) !important;
+}
+
+.brand-text-gradient {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Active navigation item highlight */
+.mantine-NavLink-root[data-active="true"] {
+  background-color: var(--brand-surface) !important;
+  color: var(--brand-primary) !important;
+  font-weight: 600 !important;
+  border-left: 2px solid var(--brand-primary) !important;
+}
+
+/* Print Utilities */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff;
+    color: #000000;
+    padding: 2rem;
+  }
+  .print-area h1,
+  .print-area h2,
+  .print-area h3 {
+    color: #000000;
+  }
+  .print-area table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .print-area th,
+  .print-area td {
+    border: 1px solid #cccccc;
+    padding: 6px 10px;
+    text-align: left;
+    font-size: 13px;
+    color: #000000;
+  }
+  .print-area th {
+    background: #eeeeee;
+    font-weight: 600;
+  }
+  .print-no-print {
+    display: none !important;
+  }
+}
+
+/* ─── Animated Pulse Dot ─── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #22c55e;
+  animation: pulse-dot 1.8s var(--ease-in-out) infinite;
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.pulse-dot-brand {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--brand-primary);
+  box-shadow: 0 0 8px var(--brand-primary);
+  animation: pulse-dot 1.8s var(--ease-in-out) infinite;
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.log-row {
+  transition: background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .log-row:hover {
+    background-color: var(--surface-2) !important;
+    transform: translateY(-1px);
+  }
+}
+
+[data-expanded="true"] .menu-chevron {
+  transform: rotate(180deg);
+}
+
+/* ─── Universal Theme Switcher (Exact Natural Black/White Landing Page Palette) ─── */
+.theme-toggle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  color: #171717;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+  transition: background-color var(--duration-fast) ease,
+              border-color var(--duration-fast) ease,
+              color var(--duration-fast) ease,
+              transform var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.theme-toggle-btn svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  margin: auto;
+  color: #171717;
+  flex-shrink: 0;
+  will-change: transform;
+}
+
+[data-mantine-color-scheme="dark"] .theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+[data-mantine-color-scheme="dark"] .theme-toggle-btn svg {
+  color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle-btn:hover {
+    background: #f5f5f5;
+    border-color: #a3a3a3;
+    color: #171717;
+    transform: translateY(-1px);
+  }
+
+  [data-mantine-color-scheme="dark"] .theme-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.32);
+    color: #ffffff;
+  }
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.95) !important;
+}
+
+/* ─── Universal Notification Bell Button (Extends Theme Toggle Box) ─── */
+.notification-bell-btn {
+  position: relative;
+}
+
+.notification-unread-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 1.5px var(--surface-1, #121214);
+  pointer-events: none;
+}
+
+.notification-bell-btn.is-active {
+  border-color: var(--brand-primary, #38bdf8) !important;
+}
+
+/* ─── Universal Notification Popover Dropdown ─── */
+.notification-popover-dropdown {
+  background: var(--surface-1) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: 0 14px 36px -4px rgba(0, 0, 0, 0.32) !important;
+  border-radius: 16px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  z-index: 1000 !important;
+}
+
+@media (max-width: 640px) {
+  .notification-popover-dropdown {
+    position: fixed !important;
+    top: 58px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: 380px !important;
+    margin: 0 auto !important;
+    box-shadow: 0 16px 40px -4px rgba(0, 0, 0, 0.45) !important;
+  }
+}
+
+/* ─── Universal Brand Logo Mark (Crisp Stark White) ─── */
+.brand-logo-mark {
+  width: 30px;
+  height: 30px;
+  background: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+[data-mantine-color-scheme="dark"] .brand-logo-mark {
+  background: #18181b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* ─── Universal Select / Combobox Option Hover Fixes ─── */
+.mantine-Select-option,
+[data-combobox-option] {
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+  transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+
+.mantine-Select-option:hover,
+.mantine-Select-option[data-hovered],
+[data-combobox-option]:hover,
+[data-combobox-option][data-hovered] {
+  background-color: #f0f0f2 !important;
+  color: #000000 !important;
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Select-dropdown,
+[data-mantine-color-scheme="dark"] [data-combobox-dropdown] {
+  background-color: #18181b !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #f1f5f9 !important;
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Select-option:hover,
+[data-mantine-color-scheme="dark"] .mantine-Select-option[data-hovered],
+[data-mantine-color-scheme="dark"] [data-combobox-option]:hover,
+[data-mantine-color-scheme="dark"] [data-combobox-option][data-hovered] {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+/* ─── Universal Mantine Menu Theme Polish (Light & Dark Hover Fixes) ─── */
+.mantine-Menu-dropdown {
+  background: var(--surface-1) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.28) !important;
+  border-radius: 14px !important;
+  padding: 6px !important;
+}
+
+.mantine-Menu-item {
+  color: var(--text-primary) !important;
+  background-color: transparent !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  transition: background-color var(--duration-fast, 150ms) ease,
+              transform var(--duration-fast, 150ms) var(--ease-out, ease-out) !important;
+}
+
+.mantine-Menu-item:hover,
+.mantine-Menu-item[data-hovered] {
+  background-color: var(--surface-2) !important;
+  color: var(--text-primary) !important;
+}
+
+.mantine-Menu-item:active {
+  transform: scale(0.98) !important;
+}
+
+.mantine-Menu-item[data-color="red"],
+.mantine-Menu-item.menu-item-danger {
+  color: var(--error, #ef4444) !important;
+}
+
+.mantine-Menu-item[data-color="red"]:hover,
+.mantine-Menu-item[data-color="red"][data-hovered] {
+  background-color: var(--error-soft, rgba(239, 68, 68, 0.12)) !important;
+  color: var(--error, #ef4444) !important;
+}
+
+/* ─── Universal Mantine Button Theme Consistency ─── */
+.mantine-Button-root[data-variant="default"] {
+  background-color: var(--surface-1) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+}
+
+.mantine-Button-root[data-variant="default"]:hover {
+  background-color: var(--surface-2) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text-primary) !important;
+}
+
+.mantine-Button-root[data-variant="filled"] {
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+}
+
+.mantine-Button-root[data-variant="filled"][data-color="red"] {
+  background-color: var(--error, #ef4444) !important;
+  color: #ffffff !important;
+}
+
+.mantine-Button-root[data-variant="filled"][data-color="red"]:hover {
+  background-color: #dc2626 !important;
+}
+
+/* ─── Universal Mantine Modal Scroll & Flex Containment ─── */
+.mantine-Modal-content {
+  max-height: calc(100dvh - 48px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.mantine-Modal-header {
+  flex-shrink: 0 !important;
+}
+
+.mantine-Modal-body {
+  overflow-y: auto !important;
+  flex: 1 1 auto !important;
+  -webkit-overflow-scrolling: touch;
+  max-height: calc(100dvh - 140px);
+}
+
+/* ─── Universal Left-Section Icon Overlap / Merge Fix ─── */
+.mantine-Input-wrapper:has([data-position="left"]) .mantine-Input-input,
+.mantine-Input-wrapper:has(.mantine-Input-section[data-position="left"]) input,
+.mantine-TextInput-root .mantine-Input-wrapper:has([data-position="left"]) input,
+.mantine-Select-root .mantine-Input-wrapper:has([data-position="left"]) input,
+.superadmin-search-input .mantine-Input-input,
+.superadmin-search-input input {
+  padding-left: 36px !important;
+}
+
+.mantine-Input-section[data-position="left"],
+.mantine-TextInput-section[data-position="left"],
+.mantine-Select-section[data-position="left"] {
+  width: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+}
+
+/* ─── Universal Status Badge Anti-Truncation ─── */
+.status-badge-cell,
+.mantine-Badge-root {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.mantine-Badge-label {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+

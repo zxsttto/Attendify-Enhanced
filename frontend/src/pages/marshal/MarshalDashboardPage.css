@@ -1,0 +1,658 @@
+/* ==========================================================================
+   Marshal Dashboard — Premium Authoritative Gate Operations Surface
+   Parity with Student Dashboard Design System & Aesthetic Foundation
+   ========================================================================== */
+
+:root {
+  --craft-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --marshal-card-radius: 20px;
+  --marshal-subcard-radius: 16px;
+}
+
+/* ─── 1. Executive Split Header Card (Student Parity, Zero Gradient Bar) ─── */
+.marshal-header-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--marshal-card-radius);
+  padding: 22px 24px;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-card, 0 2px 8px rgba(0, 0, 0, 0.04));
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.marshal-identity-col {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.marshal-greeting-title {
+  font-size: 2.2rem;
+  font-weight: 750;
+  color: var(--text-primary);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.marshal-institution-subtext {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-top: 4px;
+  display: block;
+}
+
+.marshal-credential-stack {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.marshal-chip-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  background: var(--surface-0);
+  border: 1px solid var(--border-subtle);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.marshal-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.marshal-status-pill.online {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.marshal-status-pill.offline {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.marshal-status-pill.badge-student {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.marshal-status-pill.badge-staff {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+/* ─── Integrated Header Telemetry Pod (Camera & Connection) ─── */
+.marshal-telemetry-pod {
+  background: var(--surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--marshal-subcard-radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.marshal-telemetry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.marshal-telemetry-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.marshal-telemetry-icon-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand-primary, #10b981);
+  flex-shrink: 0;
+}
+
+.marshal-telemetry-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  width: 100%;
+}
+
+/* ─── 2. Metric Bento Grid ─── */
+.marshal-metric-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--marshal-subcard-radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.marshal-metric-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.marshal-metric-value {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.marshal-metric-subtext {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* ─── 3. Section Container Cards ─── */
+.marshal-section-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--marshal-card-radius);
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-card, 0 2px 8px rgba(0, 0, 0, 0.04));
+}
+
+.marshal-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.marshal-section-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+/* ─── 4. Live Station Card with Hero Primary Action & Secondary Grid ─── */
+.marshal-station-item {
+  background: var(--surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--marshal-subcard-radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.marshal-live-beacon {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  display: inline-block;
+  flex-shrink: 0;
+  animation: marshal-pulse 2s infinite ease-in-out;
+}
+
+@keyframes marshal-pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+/* Hero Launch Scanner Button */
+.marshal-hero-btn {
+  background: var(--brand-primary, #10b981) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 0.9375rem !important;
+  height: 44px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  box-shadow: 0 4px 14px var(--brand-glow, rgba(16, 185, 129, 0.28)) !important;
+  transition: transform 160ms var(--craft-ease-out), box-shadow 160ms ease !important;
+  width: 100%;
+}
+
+.marshal-hero-btn:hover {
+  filter: brightness(1.05);
+}
+
+.marshal-hero-btn:active {
+  transform: scale(0.98) !important;
+}
+
+/* Secondary Actions Grid */
+.marshal-secondary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.marshal-sub-action-btn {
+  border: 1px solid var(--border-subtle) !important;
+  background: var(--surface-1) !important;
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+  font-size: 0.8125rem !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  padding: 0 8px !important;
+  transition: transform 150ms var(--craft-ease-out), border-color 150ms ease, background-color 150ms ease !important;
+}
+
+.marshal-sub-action-btn:hover {
+  border-color: var(--border-hover) !important;
+  background: var(--surface-2) !important;
+}
+
+.marshal-sub-action-btn:active {
+  transform: scale(0.96) !important;
+}
+
+.marshal-action-btn-primary {
+  background: var(--brand-primary, #10b981) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  border: none !important;
+  height: 34px !important;
+  font-size: 0.8125rem !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  transition: transform 160ms var(--craft-ease-out) !important;
+}
+
+.marshal-action-btn-primary:active {
+  transform: scale(0.97) !important;
+}
+
+.marshal-action-btn-secondary {
+  border: 1px solid var(--border-subtle) !important;
+  background: var(--surface-1) !important;
+  color: var(--text-primary) !important;
+  font-weight: 500 !important;
+  border-radius: 8px !important;
+  height: 34px !important;
+  font-size: 0.8125rem !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  transition: transform 160ms var(--craft-ease-out), border-color 160ms ease !important;
+}
+
+.marshal-action-btn-secondary:hover {
+  border-color: var(--border-hover) !important;
+}
+
+.marshal-action-btn-secondary:active {
+  transform: scale(0.97) !important;
+}
+
+/* ─── 5. Upcoming Department Events & Sessions Root Stack ─── */
+.marshal-event-card {
+  background: var(--surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--marshal-subcard-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.marshal-event-banner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 21 / 8;
+  min-height: 140px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px 20px;
+  box-sizing: border-box;
+}
+
+.marshal-event-banner-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.85) 100%);
+  pointer-events: none;
+}
+
+.marshal-event-banner-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.marshal-event-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+  letter-spacing: -0.01em;
+}
+
+.marshal-event-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.marshal-event-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.marshal-event-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.marshal-sessions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.marshal-session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.marshal-session-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.marshal-session-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.marshal-session-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.marshal-session-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.marshal-session-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono, monospace);
+  background: var(--surface-2);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.marshal-session-venue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.marshal-session-action {
+  flex-shrink: 0;
+}
+
+/* ─── 6. Recent Manual Check-Ins List ─── */
+.marshal-override-item {
+  padding: 12px 14px;
+  background: var(--surface-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.marshal-override-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.marshal-override-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.marshal-override-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ─── 7. Mobile Responsiveness ─── */
+@media (max-width: 992px) {
+  .marshal-header-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 18px 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .marshal-header-card {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+
+  .marshal-greeting-title {
+    font-size: 1.6rem;
+  }
+
+  .marshal-section-card {
+    padding: 16px 14px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .marshal-station-item {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .marshal-event-banner {
+    aspect-ratio: 16 / 9;
+    min-height: 120px;
+    padding: 12px 14px;
+  }
+
+  .marshal-event-title {
+    font-size: 1rem;
+  }
+
+  .marshal-event-body {
+    padding: 12px 14px;
+  }
+
+  .marshal-session-row {
+    padding: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .marshal-session-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .marshal-session-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .marshal-session-action {
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .marshal-session-action button {
+    width: 100% !important;
+    height: 38px !important;
+    font-size: 0.875rem !important;
+  }
+
+  .marshal-secondary-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .marshal-metric-card {
+    padding: 14px 14px;
+    border-radius: 14px;
+  }
+
+  .marshal-metric-value {
+    font-size: 1.65rem;
+  }
+
+  .marshal-metric-subtext {
+    font-size: 0.6875rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .marshal-greeting-title {
+    font-size: 1.45rem;
+  }
+
+  .marshal-metric-card {
+    padding: 12px;
+  }
+
+  .marshal-metric-value {
+    font-size: 1.45rem;
+  }
+}

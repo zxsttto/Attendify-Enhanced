@@ -1,0 +1,83 @@
+# Environment & secrets
+.env
+.env.*
+backend/.env
+frontend/.env
+!.env.example
+!backend/.env.example
+
+# Local DBs & uploads
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/
+
+# Docs, reports, slides & notes
+*.pdf
+*.docx
+*.doc
+*.pptx
+*.ppt
+*.xlsx
+~$*
+*.md
+
+# Dependencies & build artifacts
+venv/
+.venv/
+backend/venv/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+build/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Large model packs (>100MB auto-downloaded on startup)
+/models/
+backend/models/insightface/models/
+backend/models/insightface/*.zip
+
+# Logs, screenshots, temp folders & root doc scripts
+*.log
+*.png
+!frontend/src/**/*.png
+!frontend/public/**/*.png
+Capstone Testing Files/
+Presentation Template/
+blueprint_review_slides/
+cyber_hud_review_slides/
+testting/
+docs/
+.docs/
+.agents/
+.scratch/
+scratch/
+tasks/
+graphify-out/
+.impeccable/
+.opencode/
+skills-lock.json
+opencode.json
+.graphifyignore
+how to run
+references image.webp
+generate_*.py
+build_*.py
+update_*.py
+apply_strict_template_sync.py
+extracted_notes.py
+fix_all_table_headers.py
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

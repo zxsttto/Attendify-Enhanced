@@ -1,0 +1,613 @@
+/* ==========================================================================
+   Campus Portal Page Styles
+   Clean, Authoritative University Gateway (Slop-Free Design)
+   Unified Dual-Theme Engine (Light & Dark Mode)
+   ========================================================================== */
+
+.campus-portal-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: clip;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ─── Light Mode Tokens ─── */
+.campus-portal-container[data-theme="light"] {
+  --portal-bg: #fdfafe;
+  --portal-surface: #ffffff;
+  --portal-surface-subtle: #fdfafe;
+  --portal-border: #ebebeb;
+  --portal-border-strong: #d4d4d4;
+  --portal-text-heading: #171717;
+  --portal-text-body: #4d4d4d;
+  --portal-text-muted: #888888;
+  --portal-nav-bg: rgba(253, 250, 254, 0.85);
+  --portal-card-shadow: 0 4px 24px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --portal-btn-primary-bg: #171717;
+  --portal-btn-primary-text: #ffffff;
+  --portal-card-bg: #ffffff;
+  --portal-card-border: #ebebeb;
+  background-color: var(--portal-bg);
+  color: var(--portal-text-body);
+}
+
+/* ─── Dark Mode Tokens ─── */
+.campus-portal-container[data-theme="dark"] {
+  --portal-bg: #0a0a0a;
+  --portal-surface: #141414;
+  --portal-surface-subtle: #1c1c1c;
+  --portal-border: #262626;
+  --portal-border-strong: #333333;
+  --portal-text-heading: #ffffff;
+  --portal-text-body: #a1a1a1;
+  --portal-text-muted: #666666;
+  --portal-nav-bg: rgba(10, 10, 10, 0.85);
+  --portal-card-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+  --portal-btn-primary-bg: #ffffff;
+  --portal-btn-primary-text: #0a0a0a;
+  --portal-card-bg: rgba(18, 18, 18, 0.8);
+  --portal-card-border: rgba(255, 255, 255, 0.09);
+  background-color: var(--portal-bg);
+  color: var(--portal-text-body);
+}
+
+/* ─── Background Atmosphere ─── */
+.portal-bg-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.portal-grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(to right, rgba(120, 120, 120, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 120, 120, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 30%, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 80%);
+}
+
+.portal-mesh-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(55px);
+  will-change: transform;
+}
+
+.campus-portal-container[data-theme="light"] .portal-mesh-orb,
+.campus-portal-container[data-theme="light"] .portal-grid-overlay {
+  display: none;
+}
+
+.campus-portal-container[data-theme="light"] .portal-mesh-orb.orb-1 {
+  top: -10%;
+  left: 30%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, var(--campus-brand, #007cf0), #00dfd8);
+  opacity: 0.18;
+}
+
+.campus-portal-container[data-theme="light"] .portal-mesh-orb.orb-2 {
+  bottom: 8%;
+  right: 25%;
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, #7928ca, #38bdf8);
+  opacity: 0.12;
+}
+
+.campus-portal-container[data-theme="dark"] .portal-mesh-orb.orb-1 {
+  top: -10%;
+  left: 30%;
+  width: 550px;
+  height: 550px;
+  background: radial-gradient(circle, var(--campus-brand, #0070f3), #00dfd8);
+  opacity: 0.18;
+}
+
+.campus-portal-container[data-theme="dark"] .portal-mesh-orb.orb-2 {
+  bottom: 8%;
+  right: 25%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, #0284c7, #6366f1);
+  opacity: 0.12;
+}
+
+/* ─── Sticky Navbar (Exact 1:1 Pixel Match with Landing Page & LoginPage) ─── */
+.campus-portal-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: var(--portal-nav-bg);
+  border-bottom: 1px solid var(--portal-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.campus-nav-inner {
+  max-width: 1280px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.landing-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brand-logo-mark {
+  width: 32px;
+  height: 32px;
+  background: var(--campus-brand, #171717);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--portal-text-heading);
+}
+
+.brand-version-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--portal-surface-subtle);
+  border: 1px solid var(--portal-border);
+  color: var(--portal-text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.02em;
+}
+
+.portal-nav-divider {
+  color: var(--portal-text-muted);
+  font-size: 0.95rem;
+  user-select: none;
+}
+
+.portal-campus-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--portal-text-heading);
+  background: var(--portal-surface-subtle);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--portal-border);
+  letter-spacing: 0.5px;
+}
+
+.campus-portal-container[data-theme="dark"] .portal-campus-code {
+  color: #ffffff;
+  background: var(--campus-brand, #0070f3);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.nav-actions-cluster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.portal-theme-toggle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--portal-surface);
+  border: 1px solid var(--portal-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--portal-text-heading);
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.15s ease, box-shadow 0.25s ease;
+}
+
+.portal-theme-toggle-btn svg {
+  will-change: transform;
+}
+
+.portal-theme-toggle-btn:hover {
+  background: var(--portal-surface-subtle);
+  border-color: var(--portal-border-strong);
+  transform: translateY(-1px);
+}
+
+.portal-theme-toggle-btn:active {
+  transform: scale(0.96);
+}
+
+.btn-all-campuses {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem !important;
+  font-weight: 500 !important;
+  color: var(--portal-text-muted) !important;
+  text-decoration: none;
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  height: 34px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.btn-all-campuses:hover {
+  color: var(--portal-text-heading) !important;
+  background: var(--portal-surface-subtle) !important;
+  border-color: var(--portal-border) !important;
+  transform: none !important;
+}
+
+/* ─── Main Content Layout (Clean Centered) ─── */
+.campus-portal-clean-layout {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  max-width: 520px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ─── University Hero Branding ─── */
+.campus-clean-hero {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.campus-hero-crest {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--portal-surface);
+  border: 1px solid var(--portal-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.85rem;
+}
+
+.campus-hero-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.campus-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--portal-text-muted);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.campus-hero-title {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--portal-text-heading);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.campus-hero-subtitle {
+  font-size: 0.875rem;
+  color: var(--portal-text-muted);
+  margin-top: 6px;
+}
+
+/* ─── Focused Auth Card ─── */
+.campus-clean-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--portal-card-bg);
+  border: 1px solid var(--portal-card-border);
+  box-shadow: var(--portal-card-shadow);
+  border-radius: 14px;
+  padding: 2.25rem 2rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Inputs: Light & Dark Overrides ─── */
+.campus-portal-container[data-theme="light"] .campus-clean-card input,
+.campus-portal-container[data-theme="light"] .campus-clean-card .mantine-TextInput-input,
+.campus-portal-container[data-theme="light"] .campus-clean-card .mantine-PasswordInput-input {
+  background-color: #ffffff !important;
+  border: 1px solid #ebebeb !important;
+  color: #171717 !important;
+  border-radius: 8px !important;
+  height: 42px !important;
+  font-size: 0.875rem !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.campus-portal-container .mantine-PasswordInput-innerInput {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  height: 100% !important;
+}
+
+.campus-portal-container[data-theme="light"] .campus-clean-card input::placeholder,
+.campus-portal-container[data-theme="light"] .campus-clean-card .mantine-TextInput-input::placeholder,
+.campus-portal-container[data-theme="light"] .campus-clean-card .mantine-PasswordInput-innerInput::placeholder {
+  color: #8c8c8c !important;
+}
+
+.campus-portal-container[data-theme="light"] .campus-clean-card .mantine-TextInput-label,
+.campus-portal-container[data-theme="light"] .campus-clean-card .mantine-PasswordInput-label {
+  color: #171717 !important;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+  margin-bottom: 5px !important;
+}
+
+.campus-portal-container[data-theme="light"] .campus-clean-card .mantine-TextInput-section,
+.campus-portal-container[data-theme="light"] .campus-clean-card .mantine-PasswordInput-section {
+  color: #737373 !important;
+}
+
+.campus-portal-container[data-theme="dark"] .campus-clean-card input,
+.campus-portal-container[data-theme="dark"] .campus-clean-card .mantine-TextInput-input,
+.campus-portal-container[data-theme="dark"] .campus-clean-card .mantine-PasswordInput-input {
+  background-color: rgba(26, 26, 26, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  height: 42px !important;
+  font-size: 0.875rem !important;
+}
+
+.campus-portal-container[data-theme="dark"] .campus-clean-card input::placeholder,
+.campus-portal-container[data-theme="dark"] .campus-clean-card .mantine-TextInput-input::placeholder,
+.campus-portal-container[data-theme="dark"] .campus-clean-card .mantine-PasswordInput-innerInput::placeholder {
+  color: #666666 !important;
+}
+
+.campus-portal-container[data-theme="dark"] .campus-clean-card .mantine-TextInput-label,
+.campus-portal-container[data-theme="dark"] .campus-clean-card .mantine-PasswordInput-label {
+  color: #f5f5f5 !important;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+  margin-bottom: 5px !important;
+}
+
+.campus-portal-container[data-theme="dark"] .campus-clean-card .mantine-TextInput-section,
+.campus-portal-container[data-theme="dark"] .campus-clean-card .mantine-PasswordInput-section {
+  color: #888888 !important;
+}
+
+.campus-clean-card input:focus,
+.campus-clean-card .mantine-PasswordInput-input:focus-within {
+  border-color: var(--campus-brand, #0070f3) !important;
+  box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.15) !important;
+}
+
+/* ─── Submit Button ─── */
+.btn-portal-submit {
+  background: var(--campus-brand, #171717) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  height: 42px !important;
+  border-radius: 8px !important;
+  border: none !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+  transition: opacity 0.15s ease, transform 0.1s ease !important;
+}
+
+.btn-portal-submit:hover {
+  opacity: 0.92 !important;
+  transform: translateY(-1px);
+}
+
+.btn-portal-submit:active {
+  transform: scale(0.98) !important;
+}
+
+/* ─── Clean Card Divider ─── */
+.campus-clean-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 1.25rem 0;
+}
+
+.campus-clean-divider span {
+  flex: 1;
+  height: 1px;
+  background: var(--portal-border);
+}
+
+.campus-clean-divider p {
+  font-size: 0.75rem;
+  color: var(--portal-text-muted);
+  text-transform: uppercase;
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* ─── Register Button ─── */
+.btn-portal-register {
+  height: 42px !important;
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+  border: 1px solid var(--portal-border) !important;
+  background: #ffffff !important;
+  color: var(--portal-text-heading) !important;
+  transition: all 0.15s ease !important;
+}
+
+.btn-portal-register:hover {
+  background: var(--portal-surface-subtle) !important;
+  border-color: var(--portal-border-strong) !important;
+  transform: translateY(-1px);
+}
+
+.btn-portal-register:active {
+  transform: scale(0.98) !important;
+}
+
+/* ─── Quiet Footer ─── */
+.campus-clean-footer {
+  margin-top: 2rem;
+  text-align: center;
+  padding: 0 1rem;
+}
+
+/* ─── Mobile Responsiveness ─── */
+@media (max-width: 640px) {
+  .campus-nav-inner {
+    padding: 0 16px;
+  }
+
+  .nav-left {
+    gap: 8px;
+  }
+
+  .portal-brand-title {
+    font-size: 1.05rem;
+  }
+
+  .portal-campus-code {
+    font-size: 0.75rem;
+    padding: 2px 7px;
+  }
+
+  .nav-actions-cluster {
+    gap: 8px;
+  }
+
+  .campus-portal-clean-layout {
+    padding: 2rem 1.25rem;
+  }
+
+  .campus-clean-card {
+    padding: 1.6rem 1.25rem;
+    border-radius: 16px;
+  }
+
+  .campus-hero-title {
+    font-size: 1.55rem;
+  }
+
+  .campus-hero-crest {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    margin-bottom: 0.75rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .campus-nav-inner {
+    padding: 0 12px;
+  }
+
+  .portal-brand-title {
+    display: none;
+  }
+
+  .portal-nav-divider {
+    display: none;
+  }
+
+  .btn-all-campuses-text {
+    display: none;
+  }
+
+  .btn-all-campuses {
+    padding: 0 8px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+  }
+
+  .btn-all-campuses .mantine-Button-section {
+    margin: 0 !important;
+  }
+
+  .portal-theme-toggle-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .campus-portal-clean-layout {
+    padding: 1.5rem 0.85rem;
+  }
+
+  .campus-clean-card {
+    padding: 1.35rem 1rem;
+    border-radius: 14px;
+  }
+
+  .campus-hero-title {
+    font-size: 1.35rem;
+  }
+
+  .campus-hero-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .campus-clean-footer {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .portal-campus-code {
+    display: none;
+  }
+}
