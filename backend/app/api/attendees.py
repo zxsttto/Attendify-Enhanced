@@ -1,4 +1,6 @@
+import hashlib
 import os
+import secrets
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -139,14 +141,22 @@ async def update_my_profile(
     if attendee is None:
         raise HTTPException(status_code=404, detail="Attendee profile not found")
 
-    data = {k: v for k, v in body.model_dump().items() if v is not None}
-    if "department_id" in data:
-        data["organization_id"] = uuid.UUID(data.pop("department_id"))
-    if "organization_id" in data and isinstance(data["organization_id"], str):
-        data["organization_id"] = uuid.UUID(data["organization_id"])
+    # Students/attendees may only self-update their name; department & ID are admin-managed.
+    data: dict[str, str] = {}
+    if body.first_name is not None and body.first_name.strip():
+        data["first_name"] = body.first_name.strip()
+    if body.last_name is not None and body.last_name.strip():
+        data["last_name"] = body.last_name.strip()
 
     if data:
         attendee = await attendee_service.update_attendee(session, attendee.id, data)
+        db_user = await session.get(User, current_user.id)
+        if db_user is not None:
+            if "first_name" in data:
+                db_user.first_name = data["first_name"]
+            if "last_name" in data:
+                db_user.last_name = data["last_name"]
+            await session.flush()
 
     num_emb = await registration_service.count_embeddings(session, attendee.id)
     org = await session.get(Organization, attendee.organization_id)
@@ -387,6 +397,36 @@ async def upload_my_embedding(
 
     embedding_bytes, det_score, _ = face_data[0]
 
+    # Enforce guided enrollment photo quality (reject dark, shadowed, or blurry frames)
+    import cv2
+    import numpy as np
+    from app.anti_spoofing.config import AntiSpoofingConfig
+    from app.anti_spoofing.quality import assess_face_quality
+
+    enroll_cfg = AntiSpoofingConfig(
+        min_brightness=38.0,
+        min_laplacian_var=24.0,
+        min_contrast_std=16.0,
+    )
+    raw_img = cv2.imdecode(np.frombuffer(image_bytes, np.uint8), cv2.IMREAD_COLOR)
+    q_res = assess_face_quality(raw_img, primary_info.get("bbox"), enroll_cfg)
+    if not q_res.passed:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Photo quality check failed ({q_res.reason}). Please ensure even, bright lighting and hold steady.",
+        )
+
+    rx1, ry1, rx2, ry2 = q_res.roi_bbox
+    face_gray = cv2.cvtColor(raw_img[ry1:ry2, rx1:rx2], cv2.COLOR_BGR2GRAY)
+    mid_x = max(1, face_gray.shape[1] // 2)
+    left_mean = float(face_gray[:, :mid_x].mean())
+    right_mean = float(face_gray[:, mid_x:].mean())
+    if min(left_mean, right_mean) < 28.0 or abs(left_mean - right_mean) > 50.0:
+        raise HTTPException(
+            status_code=400,
+            detail="Lighting is too uneven (one side of your face is in shadow). Please face a brighter light source.",
+        )
+
     emb = await registration_service.save_embedding(
         session=session,
         attendee_id=attendee.id,
@@ -563,6 +603,7 @@ async def create_attendee(
 
     # Auto-provision or link User account for authenticated campus access
     target_user_id = None
+    newly_provisioned_user: User | None = None
     if body.email:
         user_res = await session.execute(select(User).where(User.email == body.email))
         existing_user = user_res.scalar_one_or_none()
@@ -572,7 +613,7 @@ async def create_attendee(
             target_role = UserRole.staff if body.attendee_type in ("faculty", "staff") else UserRole.student
             new_user = User(
                 email=body.email,
-                password_hash=hash_password("Password123!"),
+                password_hash=hash_password(secrets.token_urlsafe(32)),
                 first_name=body.first_name,
                 last_name=body.last_name,
                 role=target_role,
@@ -581,11 +622,31 @@ async def create_attendee(
             session.add(new_user)
             await session.flush()
             target_user_id = new_user.id
+            newly_provisioned_user = new_user
 
     if target_user_id:
         data["user_id"] = target_user_id
 
     attendee = await attendee_service.create_attendee(session, data)
+
+    if newly_provisioned_user is not None:
+        from app.services.auth_service import create_access_token
+        from app.services.email_service import send_password_reset_email
+
+        pwd_fp = hashlib.sha256(newly_provisioned_user.password_hash.encode("utf-8")).hexdigest()[:16]
+        setup_token = create_access_token(
+            {
+                "purpose": "password_reset",
+                "sub": str(newly_provisioned_user.id),
+                "pwd_fp": pwd_fp,
+            },
+            expires_minutes=60 * 24,
+        )
+        setup_link = f"{settings.frontend_base_url.rstrip('/')}/reset-password?token={setup_token}"
+        try:
+            await send_password_reset_email(newly_provisioned_user.email, setup_link)
+        except Exception:
+            pass
     att_type_val = attendee.attendee_type.value if hasattr(attendee.attendee_type, "value") else str(attendee.attendee_type)
     return AttendeeResponse(
         id=str(attendee.id),

@@ -14,6 +14,8 @@ import MaintenanceBanner from "./components/shared/MaintenanceBanner";
 import LandingPage from "./pages/public/LandingPage";
 import CampusPortalPage from "./pages/public/CampusPortalPage";
 import LoginPage from "./pages/public/LoginPage";
+import CompleteProfilePage from "./pages/public/CompleteProfilePage";
+import ResetPasswordPage from "./pages/public/ResetPasswordPage";
 import StudentSignUpPage from "./pages/public/StudentSignUpPage";
 import PrivacyPolicyPage from "./pages/public/PrivacyPolicyPage";
 import DataRemovalRequestPage from "./pages/public/DataRemovalRequestPage";
@@ -108,9 +110,12 @@ export default function App() {
       <Routes>
         <Route path="/" element={<RootHandler />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/complete-profile" element={<CompleteProfilePage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/register" element={<StudentSignUpPage />} />
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/scanner/pair" element={<ScannerPairingPage />} />
+        <Route path="/kiosk" element={<Navigate to="/scanner/pair" replace />} />
 
         {/* Super Admin Command Center */}
         <Route element={<ProtectedRoute roles={["super_admin"]} />}>
