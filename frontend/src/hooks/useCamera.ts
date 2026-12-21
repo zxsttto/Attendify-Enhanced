@@ -7,14 +7,17 @@ import {
 
 interface UseCameraOptions {
   deviceId?: string;
+  facingMode?: "user" | "environment";
 }
+
+type StartCameraArg = string | { deviceId?: string; facingMode?: "user" | "environment" } | unknown;
 
 interface UseCameraReturn {
   videoRef: React.RefObject<HTMLVideoElement>;
   streamRef: React.MutableRefObject<MediaStream | null>;
   cameraActive: boolean;
   error: string | null;
-  startCamera: (customDeviceId?: string | unknown) => Promise<void>;
+  startCamera: (customArg?: StartCameraArg) => Promise<void>;
   stopCamera: () => void;
   captureFrame: () => string | null;
   captureBlob: (type?: string, quality?: number) => Promise<Blob | null>;
@@ -43,7 +46,7 @@ export function useCamera(options?: UseCameraOptions): UseCameraReturn {
     setCameraActive(false);
   }, []);
 
-  const startCamera = useCallback(async (customDeviceId?: string | unknown) => {
+  const startCamera = useCallback(async (customArg?: StartCameraArg) => {
     try {
       setError(null);
       // Stop previous tracks if already running
@@ -52,11 +55,26 @@ export function useCamera(options?: UseCameraOptions): UseCameraReturn {
         streamRef.current = null;
       }
       integrityTrackerRef.current.reset();
-      const targetId = typeof customDeviceId === "string" ? customDeviceId : options?.deviceId;
+
+      let targetId = options?.deviceId;
+      let targetFacing: "user" | "environment" = options?.facingMode ?? "user";
+
+      if (typeof customArg === "string") {
+        targetId = customArg;
+      } else if (
+        customArg &&
+        typeof customArg === "object" &&
+        ("deviceId" in customArg || "facingMode" in customArg)
+      ) {
+        const arg = customArg as { deviceId?: string; facingMode?: "user" | "environment" };
+        if (arg.deviceId !== undefined) targetId = arg.deviceId;
+        if (arg.facingMode !== undefined) targetFacing = arg.facingMode;
+      }
+
       const constraints: MediaStreamConstraints = {
         video: targetId
           ? { deviceId: { exact: targetId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-          : { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+          : { facingMode: targetFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
       };
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
       const trackCheck = validateMediaStreamTrack(stream);
@@ -82,7 +100,7 @@ export function useCamera(options?: UseCameraOptions): UseCameraReturn {
       const message = err instanceof Error ? err.message : "Camera access denied";
       setError(message);
     }
-  }, [options?.deviceId]);
+  }, [options?.deviceId, options?.facingMode]);
 
   useEffect(() => {
     if (cameraActive && streamRef.current && videoRef.current && videoRef.current.srcObject !== streamRef.current) {

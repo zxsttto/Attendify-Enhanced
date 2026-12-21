@@ -19,6 +19,7 @@ from app.schemas.scanner import (
 )
 from app.services import scanner_service
 from app.services.websocket_manager import (
+    broadcast_to_session,
     connect_to_session,
     disconnect_from_session,
 )
@@ -88,9 +89,18 @@ async def scanner_stream(
         await websocket.close(code=4003)
         return
     await connect_to_session(session_id, websocket)
+    allowed_relay_events = {"unrecognized_alert", "alert_resolved"}
     try:
         while True:
-            await websocket.receive_text()
+            raw = await websocket.receive_text()
+            if len(raw) > 120_000:
+                continue
+            try:
+                msg = json.loads(raw)
+            except (TypeError, ValueError):
+                continue
+            if isinstance(msg, dict) and msg.get("event") in allowed_relay_events:
+                await broadcast_to_session(session_id, msg)
     except Exception:
         pass
     finally:

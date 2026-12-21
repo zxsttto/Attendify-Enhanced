@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   PinInput,
@@ -13,19 +13,28 @@ import {
   Stack,
   ThemeIcon,
   Badge,
+  ActionIcon,
 } from "@mantine/core";
 import {
   IconDeviceLaptop,
   IconCheck,
   IconAlertCircle,
   IconCamera,
-  IconBuildingArch,
   IconArrowRight,
+  IconArrowLeft,
+  IconRefresh,
 } from "@tabler/icons-react";
 import { pairDevice } from "../../api/devices";
 import type { DevicePairResponse } from "../../api/devices";
 import { useAuthStore } from "../../store/authStore";
+import ThemeToggle from "../../components/layout/ThemeToggle";
 import "./ScannerPairingPage.css";
+
+const DEVICE_TYPE_LABELS: Record<string, string> = {
+  workstation_laptop: "Workstation / Laptop Kiosk",
+  mobile_scanner: "Handheld Mobile Scanner",
+  dedicated_scanner: "Dedicated Turnstile Camera",
+};
 
 export default function ScannerPairingPage() {
   const navigate = useNavigate();
@@ -38,27 +47,33 @@ export default function ScannerPairingPage() {
   const [error, setError] = useState<string | null>(null);
   const [pairedDevice, setPairedDevice] = useState<DevicePairResponse | null>(null);
 
-  // Camera preview test
+  // Camera hardware check
   const videoRef = useRef<HTMLVideoElement>(null);
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState(false);
 
-  const startCameraTest = async () => {
+  const startCameraTest = useCallback(async () => {
     try {
+      setCameraError(false);
+      if (videoRef.current?.srcObject) {
+        const oldStream = videoRef.current.srcObject as MediaStream;
+        oldStream.getTracks().forEach((t) => t.stop());
+      }
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
       });
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play();
+        await videoRef.current.play().catch(() => {});
         setCameraActive(true);
       }
     } catch {
       setCameraActive(false);
+      setCameraError(true);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    // Default device name based on browser/screen
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     setDeviceName(isMobile ? "Mobile Entrance Scanner" : "Entrance Laptop Kiosk");
     setDeviceType(isMobile ? "mobile_scanner" : "workstation_laptop");
@@ -70,7 +85,7 @@ export default function ScannerPairingPage() {
         stream.getTracks().forEach((t) => t.stop());
       }
     };
-  }, []);
+  }, [startCameraTest]);
 
   const handlePair = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -94,7 +109,6 @@ export default function ScannerPairingPage() {
         location: location.trim() || undefined,
       });
 
-      // Store persistent device credentials in localStorage
       localStorage.setItem("attendify_device_token", res.device_token);
       localStorage.setItem("attendify_device_id", res.device_id);
       localStorage.setItem("attendify_institution_id", res.institution_id);
@@ -109,82 +123,129 @@ export default function ScannerPairingPage() {
 
       setPairedDevice(res);
     } catch (err: any) {
-      const detail = err.response?.data?.detail || "Failed to pair scanner. Check that the 6-digit code is valid and has not expired.";
+      const detail =
+        err.response?.data?.detail ||
+        "Failed to pair scanner. Check that the 6-digit code is valid and has not expired.";
       setError(detail);
     } finally {
       setLoading(false);
     }
   };
 
+  const handlePrimaryContinue = () => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    const isAdminRole =
+      user.role === "admin" ||
+      user.role === "org_admin" ||
+      user.role === "super_admin";
+    navigate(isAdminRole ? "/admin/events" : "/marshal/events");
+  };
+
   return (
-    <div className="pairing-page-root" data-theme="light">
-      <div className="pairing-bg-glow" />
+    <div className="pairing-page-root">
+      <div className="pairing-topbar">
+        <ActionIcon
+          variant="default"
+          size="md"
+          radius="md"
+          onClick={() => navigate(-1)}
+          aria-label="Go back"
+        >
+          <IconArrowLeft size={16} />
+        </ActionIcon>
+        <ThemeToggle />
+      </div>
 
       <div className="pairing-container">
         {pairedDevice ? (
-          <Paper className="pairing-card success-card" p="2.5rem" radius="xl">
+          <Paper className="pairing-card" p="xl" radius="lg">
             <Stack align="center" gap="md">
-              <ThemeIcon size={72} radius="xl" color="teal" variant="light">
-                <IconCheck size={40} stroke={2.5} />
+              <ThemeIcon size={56} radius="xl" color="green" variant="light">
+                <IconCheck size={30} stroke={2.4} />
               </ThemeIcon>
 
-              <Title order={2} className="pairing-title">
-                Scanner Paired Successfully!
-              </Title>
+              <div style={{ textAlign: "center" }}>
+                <Title order={3} className="pairing-title">
+                  Scanner Paired
+                </Title>
+                <Text size="sm" c="var(--text-secondary)" mt={4}>
+                  This station is authorized to run attendance sessions.
+                </Text>
+              </div>
 
-              <Group gap="xs" justify="center">
-                <Badge size="lg" variant="filled" color="teal">
-                  {pairedDevice.institution_name} ({pairedDevice.institution_code})
-                </Badge>
-                {pairedDevice.organization_name && (
-                  <Badge size="lg" variant="light" color="violet">
-                    {pairedDevice.organization_name}
-                  </Badge>
+              <div className="pairing-summary-box">
+                <div className="pairing-summary-row">
+                  <span className="pairing-summary-label">Device</span>
+                  <span className="pairing-summary-value">{pairedDevice.name}</span>
+                </div>
+                <div className="pairing-summary-row">
+                  <span className="pairing-summary-label">Type</span>
+                  <span className="pairing-summary-value">
+                    {DEVICE_TYPE_LABELS[pairedDevice.device_type] || pairedDevice.device_type}
+                  </span>
+                </div>
+                {pairedDevice.location && (
+                  <div className="pairing-summary-row">
+                    <span className="pairing-summary-label">Location</span>
+                    <span className="pairing-summary-value">{pairedDevice.location}</span>
+                  </div>
                 )}
-              </Group>
+                <div className="pairing-summary-row">
+                  <span className="pairing-summary-label">Institution</span>
+                  <Badge size="sm" variant="light" color="blue">
+                    {pairedDevice.institution_name} ({pairedDevice.institution_code})
+                  </Badge>
+                </div>
+                {pairedDevice.organization_name && (
+                  <div className="pairing-summary-row">
+                    <span className="pairing-summary-label">Organization</span>
+                    <span className="pairing-summary-value">{pairedDevice.organization_name}</span>
+                  </div>
+                )}
+              </div>
 
-              <Text size="sm" c="dimmed" ta="center" style={{ maxWidth: 360 }}>
-                This hardware kiosk is now authenticated to process live biometric attendance sessions for <strong>{pairedDevice.name}</strong>.
-              </Text>
-
-              <Group mt="xl" gap="md">
+              <Stack gap="xs" w="100%" mt="xs">
                 <Button
                   size="md"
-                  color="teal"
-                  rightSection={<IconArrowRight size={18} />}
-                  onClick={() => {
-                    const isAdminRole =
-                      user?.role === "admin" ||
-                      user?.role === "org_admin" ||
-                      user?.role === "super_admin";
-                    navigate(isAdminRole ? "/admin/events" : "/marshal/events");
-                  }}
+                  radius="md"
+                  fullWidth
+                  className="btn-brand"
+                  rightSection={<IconArrowRight size={16} />}
+                  onClick={handlePrimaryContinue}
                 >
-                  Go to Active Events
+                  {user ? "Go to Active Events" : "Sign In to Launch Session"}
                 </Button>
                 <Button
-                  size="md"
+                  size="sm"
+                  radius="md"
                   variant="default"
-                  onClick={() => setPairedDevice(null)}
+                  fullWidth
+                  onClick={() => {
+                    setCode("");
+                    setPairedDevice(null);
+                  }}
                 >
                   Pair Another Device
                 </Button>
-              </Group>
+              </Stack>
             </Stack>
           </Paper>
         ) : (
-          <Paper className="pairing-card" p="2.5rem" radius="xl">
-            <Stack gap="lg">
-              <Group gap="md">
-                <ThemeIcon size={48} radius="md" color="blue" variant="light">
-                  <IconDeviceLaptop size={28} />
+          <Paper className="pairing-card" p="xl" radius="lg">
+            <Stack gap="md">
+              <Group gap="md" wrap="nowrap">
+                <ThemeIcon size={44} radius="md" color="blue" variant="light">
+                  <IconDeviceLaptop size={24} />
                 </ThemeIcon>
                 <div>
-                  <Title order={2} className="pairing-title">
+                  <Title order={3} className="pairing-title">
                     Pair Hardware Scanner
                   </Title>
-                  <Text size="sm" c="dimmed">
-                    Enter the 6-digit pairing code generated by your University Admin.
+                  <Text size="xs" c="var(--text-secondary)" mt={2}>
+                    Enter the 6-digit pairing code generated by your Admin.
                   </Text>
                 </div>
               </Group>
@@ -204,13 +265,14 @@ export default function ScannerPairingPage() {
               <form onSubmit={handlePair}>
                 <Stack gap="md">
                   <div>
-                    <Text fw={600} size="sm" mb={8}>
+                    <Text fw={500} size="sm" c="var(--text-secondary)" mb={8}>
                       6-Digit Admin Pairing Code
                     </Text>
                     <Group justify="center">
                       <PinInput
+                        className="pairing-pin-input"
                         length={6}
-                        size="xl"
+                        size="lg"
                         type="number"
                         placeholder="○"
                         value={code}
@@ -248,9 +310,25 @@ export default function ScannerPairingPage() {
 
                   {/* Camera hardware test */}
                   <div>
-                    <Text size="xs" c="dimmed" mb={4} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                      <IconCamera size={14} /> Camera Hardware Status: {cameraActive ? "Connected" : "Standby"}
-                    </Text>
+                    <Group justify="space-between" mb={6}>
+                      <Text
+                        size="xs"
+                        c="var(--text-secondary)"
+                        style={{ display: "flex", alignItems: "center", gap: 5 }}
+                      >
+                        <IconCamera size={14} />
+                        Camera: {cameraActive ? "Connected" : cameraError ? "Unavailable" : "Checking..."}
+                      </Text>
+                      <ActionIcon
+                        size="xs"
+                        variant="subtle"
+                        onClick={startCameraTest}
+                        aria-label="Retry camera preview"
+                        title="Retry camera"
+                      >
+                        <IconRefresh size={13} />
+                      </ActionIcon>
+                    </Group>
                     <div className="pairing-camera-preview">
                       <video
                         ref={videoRef}
@@ -260,8 +338,10 @@ export default function ScannerPairingPage() {
                         style={{ display: cameraActive ? "block" : "none" }}
                       />
                       {!cameraActive && (
-                        <Text size="xs" c="dimmed" ta="center">
-                          Webcam initializing...
+                        <Text size="xs" c="var(--text-muted)" ta="center" px="md">
+                          {cameraError
+                            ? "Camera preview unavailable (grant permission or select device after pairing)."
+                            : "Initializing camera preview..."}
                         </Text>
                       )}
                     </div>
@@ -269,24 +349,18 @@ export default function ScannerPairingPage() {
 
                   <Button
                     type="submit"
-                    size="lg"
-                    color="blue"
+                    size="md"
+                    radius="md"
+                    className="btn-brand"
                     fullWidth
                     loading={loading}
                     disabled={code.length !== 6}
-                    mt="md"
+                    mt="xs"
                   >
-                    Authenticate & Pair Kiosk
+                    Authenticate & Pair Scanner
                   </Button>
                 </Stack>
               </form>
-
-              <Group justify="center" gap="xs" mt="xs">
-                <IconBuildingArch size={14} style={{ opacity: 0.5 }} />
-                <Text size="xs" c="dimmed">
-                  Attendify Hardware Kiosk Integration
-                </Text>
-              </Group>
             </Stack>
           </Paper>
         )}
