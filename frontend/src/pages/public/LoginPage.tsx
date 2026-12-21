@@ -8,6 +8,8 @@ import {
   Anchor,
   Stack,
   ActionIcon,
+  Modal,
+  Group,
 } from "@mantine/core";
 import {
   IconScan,
@@ -22,8 +24,11 @@ import {
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useAuthStore } from "../../store/authStore";
+import { requestPasswordReset } from "../../api/auth";
 import { useFormSubmit } from "../../hooks";
 import { roleHome } from "../../utils/routes";
+import { getApiError } from "../../utils/error";
+import { GoogleSignInButton } from "../../components/GoogleSignInButton";
 import "./AuthPages.css";
 
 gsap.registerPlugin(useGSAP);
@@ -33,6 +38,11 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotMsg, setForgotMsg] = useState<string | null>(null);
+  const [forgotErr, setForgotErr] = useState<string | null>(null);
   const { token, user, login } = useAuthStore();
   const navigate = useNavigate();
 
@@ -154,6 +164,22 @@ export default function LoginPage() {
                   {error}
                 </Alert>
               )}
+              <Group justify="flex-end">
+                <Anchor
+                  component="button"
+                  type="button"
+                  size="xs"
+                  c="dimmed"
+                  onClick={() => {
+                    setForgotEmail(email);
+                    setForgotMsg(null);
+                    setForgotErr(null);
+                    setForgotOpen(true);
+                  }}
+                >
+                  Forgot password?
+                </Anchor>
+              </Group>
               <Button
                 type="submit"
                 fullWidth
@@ -167,6 +193,8 @@ export default function LoginPage() {
             </Stack>
           </form>
 
+          <GoogleSignInButton mode="signin" />
+
           <Text ta="center" mt="xl" size="sm" c="dimmed">
             Don't have an account?{" "}
             <Anchor component={Link} to="/register" fw={600} td="underline" style={{ color: "#0070f3" }}>
@@ -175,6 +203,60 @@ export default function LoginPage() {
           </Text>
         </div>
       </main>
+
+      <Modal
+        opened={forgotOpen}
+        onClose={() => setForgotOpen(false)}
+        title="Reset Password"
+        centered
+      >
+        <Stack gap="md">
+          <Text size="sm" c="dimmed">
+            Enter your account email and we&apos;ll send a password reset confirmation link.
+          </Text>
+          <TextInput
+            label="Email address"
+            placeholder="name@university.edu"
+            value={forgotEmail}
+            onChange={(e) => setForgotEmail(e.currentTarget.value)}
+            required
+          />
+          {forgotErr && (
+            <Alert icon={<IconAlertCircle size={16} />} color="red" radius="md">
+              {forgotErr}
+            </Alert>
+          )}
+          {forgotMsg && (
+            <Alert color="teal" radius="md">
+              {forgotMsg}
+            </Alert>
+          )}
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setForgotOpen(false)}>
+              Close
+            </Button>
+            <Button
+              loading={forgotLoading}
+              disabled={!forgotEmail.trim()}
+              onClick={async () => {
+                setForgotErr(null);
+                setForgotMsg(null);
+                setForgotLoading(true);
+                try {
+                  const res = await requestPasswordReset(forgotEmail.trim());
+                  setForgotMsg(res.message);
+                } catch (err: unknown) {
+                  setForgotErr(getApiError(err));
+                } finally {
+                  setForgotLoading(false);
+                }
+              }}
+            >
+              Send Reset Link
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </div>
   );
 }

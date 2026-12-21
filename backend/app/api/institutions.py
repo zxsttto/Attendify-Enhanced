@@ -14,6 +14,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 router = APIRouter(prefix="/api/institutions", tags=["Institutions"])
 
 
+def _normalize_domains(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    parts = [p.strip().lstrip("@").lower() for p in raw.replace(";", ",").replace(" ", ",").split(",")]
+    cleaned = [p for p in dict.fromkeys(parts) if p]
+    return ",".join(cleaned) if cleaned else None
+
+
 # Pydantic Schemas
 class InstitutionPublicResponse(BaseModel):
     id: str
@@ -21,6 +29,7 @@ class InstitutionPublicResponse(BaseModel):
     code: str
     logo_url: str | None = None
     brand_color: str | None = "#0070f3"
+    allowed_domains: str | None = None
     is_active: bool
 
     model_config = {"from_attributes": True}
@@ -35,6 +44,7 @@ class InstitutionCreateRequest(BaseModel):
     code: str = Field(..., max_length=50, pattern=r"^[a-z0-9_-]+$")
     logo_url: str | None = None
     brand_color: str | None = None
+    allowed_domains: str | None = None
     is_active: bool = True
 
 
@@ -43,6 +53,7 @@ class InstitutionUpdateRequest(BaseModel):
     code: str | None = Field(None, max_length=50, pattern=r"^[a-z0-9_-]+$")
     logo_url: str | None = None
     brand_color: str | None = None
+    allowed_domains: str | None = None
     is_active: bool | None = None
 
 
@@ -74,6 +85,7 @@ async def list_institutions(
             code=inst.code,
             logo_url=inst.logo_url,
             brand_color=getattr(inst, "brand_color", None) or "#0070f3",
+            allowed_domains=getattr(inst, "allowed_domains", None),
             is_active=inst.is_active,
         ).model_dump()
         for inst in institutions
@@ -109,6 +121,7 @@ async def get_institution_by_slug(
         code=inst.code,
         logo_url=inst.logo_url,
         brand_color=getattr(inst, "brand_color", None) or "#0070f3",
+        allowed_domains=getattr(inst, "allowed_domains", None),
         is_active=inst.is_active,
     ).model_dump()
     await cache_set(cache_key, item, ttl_seconds=_INSTITUTIONS_TTL_SECONDS)
@@ -136,6 +149,7 @@ async def get_my_institution(
         code=inst.code,
         logo_url=inst.logo_url,
         brand_color=getattr(inst, "brand_color", None) or "#0070f3",
+        allowed_domains=getattr(inst, "allowed_domains", None),
         is_active=inst.is_active,
         created_at=inst.created_at.isoformat() if hasattr(inst, "created_at") and inst.created_at else datetime.now().isoformat(),
     )
@@ -169,6 +183,8 @@ async def update_my_institution(
         inst.logo_url = body.logo_url
     if body.brand_color is not None and hasattr(inst, "brand_color"):
         inst.brand_color = body.brand_color
+    if body.allowed_domains is not None and hasattr(inst, "allowed_domains"):
+        inst.allowed_domains = _normalize_domains(body.allowed_domains)
     if body.code is not None and current_user.role == UserRole.super_admin:
         inst.code = body.code.strip().lower()
 
@@ -182,6 +198,7 @@ async def update_my_institution(
         code=inst.code,
         logo_url=inst.logo_url,
         brand_color=getattr(inst, "brand_color", None) or "#0070f3",
+        allowed_domains=getattr(inst, "allowed_domains", None),
         is_active=inst.is_active,
         created_at=inst.created_at.isoformat() if hasattr(inst, "created_at") and inst.created_at else datetime.now().isoformat(),
     )
@@ -207,6 +224,7 @@ async def get_institution_by_id(
         code=inst.code,
         logo_url=inst.logo_url,
         brand_color=getattr(inst, "brand_color", None) or "#0070f3",
+        allowed_domains=getattr(inst, "allowed_domains", None),
         is_active=inst.is_active,
         created_at=inst.created_at.isoformat(),
     )
@@ -232,6 +250,7 @@ async def create_institution(
         name=body.name.strip(),
         code=clean_code,
         logo_url=body.logo_url,
+        allowed_domains=_normalize_domains(body.allowed_domains),
         is_active=body.is_active,
     )
     db.add(inst)

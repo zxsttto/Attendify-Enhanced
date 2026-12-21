@@ -17,11 +17,11 @@ import "./RegistrationCamera.css";
 
 const PHASES = [
   { key: "frontal", label: "Straight Ahead", instruction: "Look directly into the circle" },
-  { key: "left", label: "Turn Left", instruction: "Slowly rotate your head to your left" },
-  { key: "right", label: "Turn Right", instruction: "Slowly rotate your head to your right" },
-  { key: "tilt_up", label: "Tilt Up", instruction: "Gently tilt your chin upward" },
-  { key: "tilt_down", label: "Tilt Down", instruction: "Gently tilt your chin downward" },
-  { key: "random", label: "Natural Expression", instruction: "Relax with a comfortable natural expression" },
+  { key: "left", label: "Slight Left", instruction: "Turn your head slightly to the left" },
+  { key: "right", label: "Slight Right", instruction: "Turn your head slightly to the right" },
+  { key: "tilt_up", label: "Slight Up", instruction: "Gently lift your chin slightly" },
+  { key: "tilt_down", label: "Slight Down", instruction: "Gently lower your chin slightly" },
+  { key: "random", label: "Natural Expression", instruction: "Relax with a natural expression" },
 ];
 
 interface Props {
@@ -36,12 +36,12 @@ function poseMatchesAngle(orientation: FaceOrientation, angle: string): boolean 
   const absYaw = Math.abs(yaw);
   const pitch = orientation.pitch;
   switch (angle) {
-    case "frontal": return absYaw <= 12 && Math.abs(pitch) <= 12;
-    case "left": return yaw > 14 && absYaw <= 55;
-    case "right": return yaw < -14 && absYaw <= 55;
-    case "tilt_up": return pitch > 8;
-    case "tilt_down": return pitch < -8;
-    case "random": return true;
+    case "frontal": return absYaw <= 10 && Math.abs(pitch) <= 10;
+    case "left": return yaw >= 12 && absYaw <= 35;
+    case "right": return yaw <= -12 && absYaw <= 35;
+    case "tilt_up": return pitch >= 6 && pitch <= 25;
+    case "tilt_down": return pitch <= -6 && pitch >= -25;
+    case "random": return absYaw <= 10 && Math.abs(pitch) <= 10;
     default: return false;
   }
 }
@@ -67,12 +67,12 @@ function guidanceForOrientation(orientation: FaceOrientation, phaseKey: string):
 
   if (!poseMatchesAngle(orientation, phaseKey)) {
     switch (phaseKey) {
-      case "left": return { hint: "Turn your head slowly to the left", state: "warn", icon: "left" };
-      case "right": return { hint: "Turn your head slowly to the right", state: "warn", icon: "right" };
-      case "tilt_up": return { hint: "Tilt your chin upward", state: "warn", icon: "up" };
-      case "tilt_down": return { hint: "Tilt your chin downward", state: "warn", icon: "down" };
+      case "left": return { hint: "Turn your head slightly to the left", state: "warn", icon: "left" };
+      case "right": return { hint: "Turn your head slightly to the right", state: "warn", icon: "right" };
+      case "tilt_up": return { hint: "Lift your chin slightly", state: "warn", icon: "up" };
+      case "tilt_down": return { hint: "Lower your chin slightly", state: "warn", icon: "down" };
       case "frontal": return { hint: "Look straight at the camera", state: "warn", icon: "none" };
-      default: return { hint: "Hold steady...", state: "warn", icon: "none" };
+      default: return { hint: "Return straight ahead and relax", state: "warn", icon: "none" };
     }
   }
   return { hint: "Perfect! Hold still...", state: "ok", icon: "check" };
@@ -85,6 +85,7 @@ export default function RegistrationCamera({ onCapture, onBack, onDone, phases }
   const landmarkerRef = useRef<any>(null);
   const uploadingRef = useRef(false);
   const goodFramesRef = useRef(0);
+  const phaseCooldownUntilRef = useRef(0);
 
   const activePhases = phases ?? PHASES;
 
@@ -93,6 +94,7 @@ export default function RegistrationCamera({ onCapture, onBack, onDone, phases }
   const [cameraErrorMsg, setCameraErrorMsg] = useState<string | null>(null);
   const [currentPhaseIdx, setCurrentPhaseIdx] = useState(0);
   const [flash, setFlash] = useState(false);
+  const [lightingIssue, setLightingIssue] = useState<"low" | "uneven" | null>(null);
   const [capturedThumbnails, setCapturedThumbnails] = useState<Record<string, string>>({});
   const [completedKeys, setCompletedKeys] = useState<string[]>([]);
   const [reticleSize, setReticleSize] = useState(340);
@@ -126,7 +128,11 @@ export default function RegistrationCamera({ onCapture, onBack, onDone, phases }
   const currentPhase = activePhases[currentPhaseIdx];
   const allDone = currentPhaseIdx >= activePhases.length;
 
-  const guidance = guidanceForOrientation(orientation, currentPhase?.key ?? "");
+  const guidance = lightingIssue === "low"
+    ? { hint: "Low light — move to a brighter area", state: "warn" as const, icon: "none" as const }
+    : lightingIssue === "uneven"
+      ? { hint: "Uneven lighting — face a light source evenly", state: "warn" as const, icon: "none" as const }
+      : guidanceForOrientation(orientation, currentPhase?.key ?? "");
   const isGoodPose = guidance.state === "ok";
 
   const grabFrame = useCallback((): string | null => {
@@ -139,6 +145,36 @@ export default function RegistrationCamera({ onCapture, onBack, onDone, phases }
     if (!ctx) return null;
     ctx.drawImage(video, 0, 0);
     return canvas.toDataURL("image/jpeg", 0.92);
+  }, []);
+
+  const checkLighting = useCallback((): "low" | "uneven" | null => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth) return null;
+    const sample = document.createElement("canvas");
+    sample.width = 64;
+    sample.height = 48;
+    const ctx = sample.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(video, 0, 0, 64, 48);
+    // Sample only the center 50% (face area) and check left vs right halves for shadows
+    const data = ctx.getImageData(16, 12, 32, 24).data;
+    let leftSum = 0;
+    let rightSum = 0;
+    const halfPixels = 16 * 24;
+    for (let y = 0; y < 24; y++) {
+      for (let x = 0; x < 32; x++) {
+        const idx = (y * 32 + x) * 4;
+        const luma = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+        if (x < 16) leftSum += luma;
+        else rightSum += luma;
+      }
+    }
+    const leftLuma = leftSum / halfPixels;
+    const rightLuma = rightSum / halfPixels;
+    const centerLuma = (leftLuma + rightLuma) * 0.5;
+    if (centerLuma < 42) return "low";
+    if (Math.min(leftLuma, rightLuma) < 30 || Math.abs(leftLuma - rightLuma) > 45) return "uneven";
+    return null;
   }, []);
 
   const triggerCapture = useCallback(async (dataUrl: string, phaseKey: string) => {
@@ -156,6 +192,7 @@ export default function RegistrationCamera({ onCapture, onBack, onDone, phases }
     } finally {
       uploadingRef.current = false;
       goodFramesRef.current = 0;
+      phaseCooldownUntilRef.current = performance.now() + 1000;
       setCurrentPhaseIdx((prev) => prev + 1);
     }
   }, [onCapture]);
@@ -191,18 +228,29 @@ export default function RegistrationCamera({ onCapture, onBack, onDone, phases }
         const est = estimateFaceOrientation(landmarker, video, timestamp);
         setOrientation(est);
 
-        const currentGuide = guidanceForOrientation(est, currentPhase?.key ?? "");
-        if (currentGuide.state === "ok") {
-          goodFramesRef.current += 1;
-          // After holding good pose for 15 frames (~250ms at 60fps), trigger capture
-          if (goodFramesRef.current >= 15 && !uploadingRef.current) {
-            const frame = grabFrame();
-            if (frame) {
-              triggerCapture(frame, currentPhase.key);
+        if (timestamp < phaseCooldownUntilRef.current) {
+          goodFramesRef.current = 0;
+        } else {
+          const lightProblem = checkLighting();
+          if (lightProblem) {
+            goodFramesRef.current = 0;
+            setLightingIssue(lightProblem);
+          } else {
+            setLightingIssue(null);
+            const currentGuide = guidanceForOrientation(est, currentPhase?.key ?? "");
+            if (currentGuide.state === "ok") {
+              goodFramesRef.current += 1;
+              // Capture snappily after holding steady for 8 frames (~130-250ms)
+              if (goodFramesRef.current >= 8 && !uploadingRef.current) {
+                const frame = grabFrame();
+                if (frame) {
+                  triggerCapture(frame, currentPhase.key);
+                }
+              }
+            } else {
+              goodFramesRef.current = 0;
             }
           }
-        } else {
-          goodFramesRef.current = 0;
         }
       }
 
@@ -217,7 +265,7 @@ export default function RegistrationCamera({ onCapture, onBack, onDone, phases }
       isRunning = false;
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [cameraReady, allDone, currentPhase, grabFrame, triggerCapture]);
+  }, [cameraReady, allDone, currentPhase, grabFrame, checkLighting, triggerCapture]);
 
   const handleRetakeAngle = (index: number) => {
     setCurrentPhaseIdx(index);
@@ -256,6 +304,7 @@ export default function RegistrationCamera({ onCapture, onBack, onDone, phases }
         videoRef.current.srcObject = stream;
         videoRef.current.onloadedmetadata = () => {
           videoRef.current?.play();
+          phaseCooldownUntilRef.current = performance.now() + 1500;
           setCameraReady(true);
         };
       }
@@ -268,12 +317,12 @@ export default function RegistrationCamera({ onCapture, onBack, onDone, phases }
     return (
       <div className="faceid-root" style={{ justifyContent: "center", alignItems: "center", padding: "2rem" }}>
         <div style={{ textAlign: "center", maxWidth: 380 }}>
-          <IconAlertCircle size={52} color="#ff453a" style={{ marginBottom: "1rem" }} />
-          <h2 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "0.5rem", color: "#ffffff" }}>
+          <IconAlertCircle size={52} color="#d97706" style={{ marginBottom: "1rem" }} />
+          <h2 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "0.5rem", color: "#0f172a" }}>
             Camera Access Required
           </h2>
-          <p style={{ color: "rgba(255, 255, 255, 0.6)", fontSize: "0.9rem", marginBottom: "1.5rem", lineHeight: 1.5 }}>
-            {cameraErrorMsg || "Please allow physical camera access in your browser settings to set up Face ID."}
+          <p style={{ color: "#475569", fontSize: "0.9rem", marginBottom: "1.5rem", lineHeight: 1.5 }}>
+            {cameraErrorMsg || "Please allow physical camera access in your browser settings to set up Face Biometrics."}
           </p>
           <button className="faceid-apple-btn-primary" onClick={startCamera} style={{ width: "100%" }}>
             <IconRefresh size={18} style={{ marginRight: 8 }} /> Try Again
@@ -336,6 +385,20 @@ export default function RegistrationCamera({ onCapture, onBack, onDone, phases }
           {guidance.icon === "check" && <IconCheck size={16} stroke={3} />}
           <span>{guidance.hint}</span>
         </div>
+
+        {cameraReady && !allDone && currentPhase && (
+          <button
+            type="button"
+            className="faceid-manual-btn"
+            onClick={() => {
+              if (uploadingRef.current) return;
+              const frame = grabFrame();
+              if (frame) triggerCapture(frame, currentPhase.key);
+            }}
+          >
+            Capture Manually
+          </button>
+        )}
       </div>
 
       {/* Interactive Bottom Tray of 6 Thumbnails & Completion Action */}

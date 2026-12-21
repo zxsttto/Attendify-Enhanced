@@ -24,10 +24,12 @@ import {
 } from "@tabler/icons-react";
 import { pairDevice } from "../../api/devices";
 import type { DevicePairResponse } from "../../api/devices";
+import { useAuthStore } from "../../store/authStore";
 import "./ScannerPairingPage.css";
 
 export default function ScannerPairingPage() {
   const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
   const [code, setCode] = useState("");
   const [deviceName, setDeviceName] = useState("");
   const [deviceType, setDeviceType] = useState<string>("workstation_laptop");
@@ -115,7 +117,7 @@ export default function ScannerPairingPage() {
   };
 
   return (
-    <div className="pairing-page-root">
+    <div className="pairing-page-root" data-theme="light">
       <div className="pairing-bg-glow" />
 
       <div className="pairing-container">
@@ -150,7 +152,13 @@ export default function ScannerPairingPage() {
                   size="md"
                   color="teal"
                   rightSection={<IconArrowRight size={18} />}
-                  onClick={() => navigate("/marshal/events")}
+                  onClick={() => {
+                    const isAdminRole =
+                      user?.role === "admin" ||
+                      user?.role === "org_admin" ||
+                      user?.role === "super_admin";
+                    navigate(isAdminRole ? "/admin/events" : "/marshal/events");
+                  }}
                 >
                   Go to Active Events
                 </Button>
@@ -244,7 +252,13 @@ export default function ScannerPairingPage() {
                       <IconCamera size={14} /> Camera Hardware Status: {cameraActive ? "Connected" : "Standby"}
                     </Text>
                     <div className="pairing-camera-preview">
-                      <video ref={videoRef} playsInline muted autoPlay />
+                      <video
+                        ref={videoRef}
+                        playsInline
+                        muted
+                        autoPlay
+                        style={{ display: cameraActive ? "block" : "none" }}
+                      />
                       {!cameraActive && (
                         <Text size="xs" c="dimmed" ta="center">
                           Webcam initializing...
